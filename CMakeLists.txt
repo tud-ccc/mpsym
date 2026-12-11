@@ -208,7 +208,7 @@ add_external_project(NAME "nlohmann_json"
 
 set(JSON_BuildTests OFF CACHE INTERNAL "")
 
-add_subdirectory("${NLOHMANN_JSON_SRC_DIR}")
+add_subdirectory("${NLOHMANN_JSON_SRC_DIR}" "${NLOHMANN_JSON_BIN_DIR}/build")
 
 # googletest
 if(CMAKE_BUILD_TYPE STREQUAL "${CMAKE_BUILD_TYPE_DEBUG}")
