@@ -6,11 +6,6 @@ recursive-include python *
 recursive-include lua *
 recursive-include cmake *
 include nauty/CMakeLists.txt
-recursive-include tests *
+recursive-include test *
 global-exclude __pycache__/* *.pyc
 global-exclude *.a *.o
-cmake
-#doxygen
-#lint
-#profile
-#test
