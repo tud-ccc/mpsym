@@ -1,0 +1,66 @@
+name: Build wheels
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "**"
+
+permissions:
+  contents: read
+
+jobs:
+  build-wheel:
+    name: Build wheels (${{ matrix.target }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            target: manylinux_x86_64
+            arch: x86_64
+          - runner: ubuntu-24.04-arm
+            target: manylinux_aarch64
+            arch: aarch64
+          - runner: macos-15
+            target: macosx_arm64
+            arch: arm64
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install macOS build dependencies
+        if: runner.os == 'macOS'
+        run: |
+          brew install boost lua
+          echo "CMAKE_PREFIX_PATH=$(brew --prefix boost):$(brew --prefix lua)" >> "$GITHUB_ENV"
+
+      - name: Build and test wheels
+        uses: pypa/cibuildwheel@v4.3.5
+        env:
+          CIBW_BUILD: "cp31{1,2,3,4,5}-${{ matrix.target }}"
+          CIBW_ARCHS: ${{ matrix.arch }}
+          CIBW_MANYLINUX_X86_64_IMAGE: manylinux_2_28
+          CIBW_MANYLINUX_AARCH64_IMAGE: manylinux_2_28
+          CIBW_BEFORE_ALL_LINUX: |
+            set -eu
+            dnf install -y lua-devel
+            boost_dir=$(mktemp -d)
+            cd "$boost_dir"
+            curl --fail --location --retry 3 --output boost.tar.bz2 \
+              https://archives.boost.io/release/1.83.0/source/boost_1_83_0.tar.bz2
+            echo '6478edfe2f3305127cffe8caf73ea0176c53769f4bf1585be237eb30798c3b8e  boost.tar.bz2' | sha256sum --check
+            tar -xjf boost.tar.bz2
+            cd boost_1_83_0
+            ./bootstrap.sh --with-libraries=graph --prefix=/opt/boost
+            ./b2 -j2 link=static cxxflags=-fPIC install
+          CIBW_ENVIRONMENT_LINUX: CMAKE_PREFIX_PATH=/opt/boost PYTHON_CPU_COUNT=2
+          CIBW_ENVIRONMENT_MACOS: MACOSX_DEPLOYMENT_TARGET=15.0 PYTHON_CPU_COUNT=2
+          CIBW_TEST_COMMAND: python -c "import mpsym; raise SystemExit(mpsym.test(verbosity=2))"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mpsym-${{ matrix.target }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error
