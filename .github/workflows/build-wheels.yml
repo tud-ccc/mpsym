@@ -26,6 +26,9 @@ jobs:
           - runner: macos-15
             target: macosx_arm64
             arch: arm64
+          - runner: macos-15-intel
+            target: macosx_x86_64
+            arch: x86_64
 
     steps:
       - uses: actions/checkout@v5
