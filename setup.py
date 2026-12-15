@@ -84,6 +84,7 @@ setup(
     version='0.7.0',
     description="MPSoC Symmetry Reduction",
     long_description="mpsym is a C++/Lua/Python library that makes it possible to determine whether mappings of computational tasks to multiprocessor systems are equivalent by symmetry. It can also potentially be used to solve more general graph symmetry problems.",
+    long_description_content_type="text/plain",
     url="https://github.com/tud-ccc/mpsym",
     author="Timo Nicolai",
     author_email="timonicolai@arcor.de",
