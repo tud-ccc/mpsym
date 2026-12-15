@@ -6,7 +6,7 @@ cmake_minimum_required(VERSION 3.18)
 ################################################################################
 
 set(CMAKE_PROJECT_NAME "mpsym")
-set(CMAKE_PROJECT_VERSION "0.6")
+set(CMAKE_PROJECT_VERSION "0.7.0")
 set(CMAKE_PROJECT_DESCRIPTION "MPSoC Symmetry Reduction")
 set(CMAKE_PROJECT_HOMEPAGE_URL "https://github.com/tud-ccc/mpsym")
 set(CMAKE_PROJECT_DOC_URL "https://time0o.github.io/mpsym/")
